@@ -1,0 +1,30 @@
+name: Sincronizar skill desde mundoestudiante.com
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/sincronizar-skill.yml
+  schedule:
+    - cron: "17 6 1 * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar el skill publicado en mundoestudiante.com
+        run: |
+          curl -fsSL -A "Mozilla/5.0 (GitHub Actions; skill pau-selectividad)" \
+            -o pau-selectividad.zip \
+            https://mundoestudiante.com/wp-content/uploads/skills/pau-selectividad.zip
+          rm -rf pau-selectividad
+          unzip -q pau-selectividad.zip
+          test -f pau-selectividad/SKILL.md
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Actualiza el skill PAU (Selectividad) desde mundoestudiante.com
+          file_pattern: pau-selectividad pau-selectividad.zip
